@@ -6,7 +6,49 @@
 #include "utilitarios.h"
 
 #include <stdio.h>
-#include <string.h>o) {
+#include <string.h>
+
+const char *nome_status_agendamento(StatusAgendamento status) {
+    switch (status) {
+        case STATUS_AGENDADO:  return "Agendado";
+        case STATUS_REALIZADO: return "Realizado";
+        case STATUS_CANCELADO: return "Cancelado";
+        case STATUS_FALTOU:    return "Faltou";
+        default:               return "Desconhecido";
+    }
+}
+
+int buscar_agendamento_por_id(const Sistema *sys, int id) {
+    for (int i = 0; i < sys->total_agendamentos; i++) {
+        if (sys->agendamentos[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int verificar_conflito_horario(const Sistema *sys, int id_medico,
+                               const char *data, const char *hora,
+                               int ignorar_agendamento_id) {
+    for (int i = 0; i < sys->total_agendamentos; i++) {
+        const Agendamento *ag = &sys->agendamentos[i];
+        if (ag->id == ignorar_agendamento_id) continue;
+        if (ag->status == STATUS_CANCELADO) continue;
+        if (ag->id_medico == id_medico &&
+            strcmp(ag->data, data) == 0 &&
+            strcmp(ag->hora, hora) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static const char *obter_nome_paciente(const Sistema *sys, int id_paciente) {
+    int idx = buscar_paciente_por_id(sys, id_paciente);
+    return (idx >= 0) ? sys->pacientes[idx].nome : "[Paciente Removido]";
+}
+
+static const char *obter_nome_medico(const Sistema *sys, int id_medico) {
     int idx = buscar_medico_por_id(sys, id_medico);
     return (idx >= 0) ? sys->medicos[idx].nome : "[Medico Removido]";
 }
@@ -408,46 +450,3 @@ void menu_agendamentos(Sistema *sys) {
         }
     } while (op != 0);
 }
-
-
-const char *nome_status_agendamento(StatusAgendamento status) {
-    switch (status) {
-        case STATUS_AGENDADO:  return "Agendado";
-        case STATUS_REALIZADO: return "Realizado";
-        case STATUS_CANCELADO: return "Cancelado";
-        case STATUS_FALTOU:    return "Faltou";
-        default:               return "Desconhecido";
-    }
-}
-
-int buscar_agendamento_por_id(const Sistema *sys, int id) {
-    for (int i = 0; i < sys->total_agendamentos; i++) {
-        if (sys->agendamentos[i].id == id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int verificar_conflito_horario(const Sistema *sys, int id_medico,
-                               const char *data, const char *hora,
-                               int ignorar_agendamento_id) {
-    for (int i = 0; i < sys->total_agendamentos; i++) {
-        const Agendamento *ag = &sys->agendamentos[i];
-        if (ag->id == ignorar_agendamento_id) continue;
-        if (ag->status == STATUS_CANCELADO) continue;
-        if (ag->id_medico == id_medico &&
-            strcmp(ag->data, data) == 0 &&
-            strcmp(ag->hora, hora) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static const char *obter_nome_paciente(const Sistema *sys, int id_paciente) {
-    int idx = buscar_paciente_por_id(sys, id_paciente);
-    return (idx >= 0) ? sys->pacientes[idx].nome : "[Paciente Removido]";
-}
-
-static const char *obter_nome_medico(const Sistema *sys, int id_medic
