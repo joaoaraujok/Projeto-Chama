@@ -1,0 +1,12 @@
+# Arquivos de build e binários
+build/
+*.o
+*.exe
+chama_gestao
+
+# Dados binários locais gerados em execução
+dados/*.dat
+
+# Arquivos temporários de editor/SO
+.DS_Store
+Thumbs.db
