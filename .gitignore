@@ -10,3 +10,9 @@ dados/*.dat
 # Arquivos temporários de editor/SO
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.out
+*.log
+*.swp
+*.bak

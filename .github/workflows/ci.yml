@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Compilar com Make (C11)
+        run: make
+
+      - name: Smoke test de inicializacao e persistencia
+        run: |
+          printf "0\n" | ./chama_gestao
+          ls -la dados/*.dat
